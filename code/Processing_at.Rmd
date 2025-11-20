@@ -19,6 +19,7 @@ library(stringr)
 library(qualtRics)
 library(zoo)
 library(ggplot2)
+library(ggthemr)
 ```
 
 ```{r}
@@ -86,5 +87,38 @@ data_cleaned <- data_cleaned %>%
 ```
 
 ```{r}
+ggthemr("grape", type = "outer", line_weight = 0.5, text_size = 14)
+
+```
+
+```{r}
 write_csv(data_cleaned, "../data/data_cleaned_at.csv")
+```
+
+# This should go in analyses.Rmd
+
+```{r}
+data <- read_csv("../data/data_cleaned_at.csv")
+```
+
+```{r}
+data |>
+  pivot_longer(cols = c(regret_exp, regret_control), names_to = "type", values_to = "regret") |>
+  select(PID, condition, regret) |>
+  filter(!is.na(regret)) |>
+  ggplot(aes(x = condition, y = regret, group = condition, fill = as.factor(condition), color = as.factor(condition))) +
+    stat_summary(
+    fun.data = mean_cl_boot, conf.int = .95, B = 5000,
+    geom = "pointrange", linewidth = 1, size = 1,
+    shape = 21,
+    position = position_nudge(x = -.1)  
+  ) +
+  labs(
+    title = "Regret by Condition",
+    x = "Condition",
+    y = "Regret Intensity") +
+  scale_x_discrete(breaks = c(0, 1), labels = c("Control", "Experimental")) 
+  
+  
+
 ```
