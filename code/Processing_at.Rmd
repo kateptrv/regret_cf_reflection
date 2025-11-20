@@ -5,6 +5,8 @@ date: "2025-11-13"
 output: html_document
 ---
 
+# Setup
+
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE)
 
@@ -17,10 +19,12 @@ library(stringr)
 library(qualtRics)
 library(zoo)
 library(ggplot2)
+```
 
+```{r}
 # Processing
 
-data_raw <- read_survey("~/Downloads/data_raw.csv")
+data_raw <- read_survey("../data/data_raw.csv")
 data_raw <- data_raw[, names(data_raw) != ""]
 
 # Clean Data
@@ -81,3 +85,6 @@ data_cleaned <- data_cleaned %>%
 
 ```
 
+```{r}
+write_csv(data_cleaned, "../data/data_cleaned_at.csv")
+```
