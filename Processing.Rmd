@@ -1,0 +1,83 @@
+---
+title: "Processing"
+author: "Anh-Thu"
+date: "2025-11-13"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+
+# Load Packages
+library(dplyr)
+library(tidyr)
+library(lubridate)
+library(readr)
+library(stringr)
+library(qualtRics)
+library(zoo)
+library(ggplot2)
+
+# Processing
+
+data_raw <- read_survey("~/Downloads/data_raw.csv")
+data_raw <- data_raw[, names(data_raw) != ""]
+
+# Clean Data
+data_cleaned <- data_raw %>%
+  select(-c(StartDate, EndDate, RecordedDate, DistributionChannel, UserLanguage, Progress, IPAddress, RecipientLastName, RecipientFirstName, RecipientEmail, ExternalReference, LocationLatitude, LocationLongitude, Q_RecaptchaScore, intro_experimental, intro_control))
+data_cleaned <- data_cleaned %>%
+  select(PID, condition, age, gender, everything())
+data_cleaned <- data_cleaned %>%
+  rename(
+    sad_exp = `emo_intensity_5...22`,
+    anxiety_exp = `emo_intensity_7...23`,
+    anger_exp = `emo_intensity_9...24`,
+    regret_exp = `emo_intensity_10...25`,
+    joy_exp = `emo_intensity_11...26`,
+    contentment_exp = `emo_intensity_12...27`,
+    guilt_exp = `emo_intensity_13...28`,
+    shame_exp = `emo_intensity_14...29`,
+    relief_exp = `emo_intensity_15...30`,
+    other_exp = `emo_intensity_16...31`,
+    other_exp_text = emo_intensity_16_TEXT...32
+  )
+data_cleaned <- data_cleaned %>%
+  rename(
+  sad_control = emo_intensity_5...41,
+  anxiety_control = emo_intensity_7...42,
+  anger_control = emo_intensity_9...43,
+  regret_control = emo_intensity_10...44,
+  joy_control = emo_intensity_11...45,
+  contentment_control = emo_intensity_12...46,
+  guilt_control = emo_intensity_13...47,
+  shame_control = emo_intensity_14...48,
+  relief_control = emo_intensity_15...49,
+  other_control = emo_intensity_16...50,
+  other_control_text = emo_intensity_16_TEXT...51
+)
+
+# Tally up scales
+
+data_cleaned <- data_cleaned %>%
+  mutate(
+    ERC_CR = rowMeans(select(., erq_se_1, erq_se_3, erq_se_5, erq_se_7, erq_se_8, erq_se_10), na.rm = TRUE),
+    ERQ_ES = rowMeans(select(., erq_se_2, erq_se_4, erq_se_6, erq_se_9), na.rm = TRUE),
+    ERQ_total = rowSums(select(., erq_se_1, erq_se_2, erq_se_3, erq_se_4, erq_se_5, 
+                               erq_se_6, erq_se_7, erq_se_8, erq_se_9, erq_se_10), na.rm = TRUE),
+    ERQ_average = rowMeans(select(., erq_se_1, erq_se_2, erq_se_3, erq_se_4, erq_se_5, 
+                                  erq_se_6, erq_se_7, erq_se_8, erq_se_9, erq_se_10), na.rm = TRUE)
+  ) %>%
+
+  mutate(
+    BLOC_internal = rowMeans(select(., BLCS1, BLCS2, BLCS3, BLCS4, BLCS5), na.rm = TRUE),
+    BLOC_external = rowMeans(select(., BLCS6, BLCS7, BLCS8, BLCS9), na.rm = TRUE),
+    BLOC_total = rowSums(select(., BLCS1, BLCS2, BLCS3, BLCS4, BLCS5, 
+                                BLCS6, BLCS7, BLCS8, BLCS9), na.rm = TRUE),
+    BLOC_average = rowMeans(select(., BLCS1, BLCS2, BLCS3, BLCS4, BLCS5, 
+                                   BLCS6, BLCS7, BLCS8, BLCS9), na.rm = TRUE)
+  )
+
+
+```
+
